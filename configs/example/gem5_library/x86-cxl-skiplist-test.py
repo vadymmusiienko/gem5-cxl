@@ -177,10 +177,11 @@ with open(os.path.join(m5.options.outdir, "command.txt"), "w") as f:
     f.write(" ".join(shlex.quote(a) for a in argv) + "\n")
 
 # The first three are the devices the guest claims, and DEVICE_SIZES in
-# tests/SkipListTest.cc must match them: 180, 52 and 50 + 80 = 130 MiB
+# common/TestSetup.hpp must match them: 192, 52 and 50 + 256 = 306 MiB
 #
-# The fourth is GUEST_MARGIN, which the guest deliberately leaves unclaimed for the OS, the zipf table, etc.
-sizes = ["180MiB", "52MiB", "50MiB", "80MiB"]
+# The fourth is GUEST_MARGIN, which the guest deliberately leaves unclaimed
+# for the OS, the heap, the zipf table, etc.
+sizes = ["192MiB", "52MiB", "50MiB", "256MiB"]
 
 # One latency per device, the margin last
 device_latencies = list(args.device_latency) + [args.margin_latency]
@@ -290,6 +291,8 @@ my_commands = (
     f"{payload}\n"
     "B64EOF\n"
     "chmod +x /root/executable\n"
+    # No swapping
+    "swapoff -a\n"
     # No marker here. Both ROI markers come from inside the binary now, so
     # that boot, the device claim and the whole preload stay on the ATOMIC
     # cores. The binary switches to TIMING only once every worker has
